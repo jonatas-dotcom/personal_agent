@@ -1,0 +1,11 @@
+.venv/
+.env
+__pycache__/
+*.pyc
+.DS_Store
+data/*.db
+logs/*.jsonl
+browser_profile/*
+!browser_profile/.gitkeep
+workspace/*
+!workspace/.gitkeep
