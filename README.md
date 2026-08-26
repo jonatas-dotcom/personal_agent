@@ -7,6 +7,7 @@ Assistente operacional local com:
 - navegador local via Playwright com perfil separado
 - leitura e alteração controlada de arquivos
 - leitura e alteração de planilhas `.xlsx`
+- Gmail (ler e enviar) e Google Calendar (ler, criar e excluir eventos)
 - memória persistente via SQLite
 - aprovação humana para ações que alteram dados ou interagem com páginas
 - log local de atividade
@@ -79,7 +80,18 @@ Se um site exigir login:
 
 Não configure `AGENT_BROWSER_PROFILE` apontando para o perfil do seu Chrome pessoal.
 
-## 6. Permissões atuais
+## 6. Gmail e Google Calendar
+
+As tools de Gmail/Calendar usam OAuth do seu próprio Google, sem senha em texto.
+
+1. No [Google Cloud Console](https://console.cloud.google.com), crie (ou reutilize) um projeto e ative a **Gmail API** e a **Google Calendar API** em "APIs e Serviços > Biblioteca".
+2. Em "APIs e Serviços > Tela de consentimento OAuth", escolha tipo **Externo**, adicione os escopos `gmail.readonly`, `gmail.send`, `calendar.readonly`, `calendar.events`, e adicione seu próprio email em "Usuários de teste" (o app não precisa ser verificado publicamente para uso pessoal).
+3. Em "APIs e Serviços > Credenciais > Criar credenciais > ID do cliente OAuth", escolha **App para computador** e baixe o JSON gerado.
+4. Salve esse arquivo como `google_credentials.json` na raiz do projeto (ou aponte `GOOGLE_CREDENTIALS_PATH` no `.env` para outro caminho).
+
+Na primeira chamada de uma tool de Gmail ou Calendar, uma janela do navegador abre para você autorizar o acesso; o token fica salvo em `data/google_token.json` (fora do git) para as próximas execuções.
+
+## 7. Permissões atuais
 
 ### Sem aprovação
 
@@ -90,6 +102,8 @@ Não configure `AGENT_BROWSER_PROFILE` apontando para o perfil do seu Chrome pes
 - ler Excel
 - listar abas
 - ler links de uma página
+- listar e ler emails do Gmail
+- listar eventos do Google Calendar
 
 ### Exigem aprovação
 
@@ -100,10 +114,12 @@ Não configure `AGENT_BROWSER_PROFILE` apontando para o perfil do seu Chrome pes
 - alterar célula
 - clicar em páginas
 - preencher inputs
+- enviar email pelo Gmail
+- criar ou excluir evento no Google Calendar
 
-Não existe ferramenta de shell, exclusão de arquivos, envio de email ou pagamentos nesta versão.
+Não existe ferramenta de shell, exclusão de arquivos ou pagamentos nesta versão.
 
-## 7. Smoke test local
+## 8. Smoke test local
 
 Depois de instalar as dependências:
 
@@ -113,7 +129,7 @@ python tests/test_permissions_and_spreadsheets.py
 
 O teste cria `workspace/smoke_test.xlsx`, altera algumas células e valida o resultado.
 
-## 8. Estrutura
+## 9. Estrutura
 
 ```text
 personal-agent-v0.1/
@@ -124,7 +140,10 @@ personal-agent-v0.1/
 ├── activity_log.py
 ├── tools/
 │   ├── browser.py
+│   ├── calendar.py
 │   ├── files.py
+│   ├── gmail.py
+│   ├── google_auth.py
 │   └── spreadsheets.py
 ├── workspace/
 ├── browser_profile/
@@ -135,9 +154,8 @@ personal-agent-v0.1/
 
 ## Próxima evolução recomendada
 
-1. instalar uma UI local (web/desktop) em cima do core atual;
-2. criar memória operacional estruturada: pessoas, projetos, empresas e decisões;
-3. adicionar Gmail/Calendar/GitHub/Monday/Jira como tools;
-4. adicionar scheduler para rotinas recorrentes;
-5. converter grupos maduros de tools em servidores MCP;
-6. criar agentes especialistas apenas quando o roteamento justificar a complexidade.
+1. criar memória operacional estruturada: pessoas, projetos, empresas e decisões;
+2. adicionar GitHub/Monday/Jira como tools;
+3. adicionar scheduler para rotinas recorrentes;
+4. converter grupos maduros de tools em servidores MCP;
+5. criar agentes especialistas apenas quando o roteamento justificar a complexidade.

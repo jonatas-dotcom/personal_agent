@@ -37,11 +37,13 @@ class Settings:
     browser_profile: Path
     browser_headless: bool
     activity_log: Path
+    google_credentials_path: Path
+    google_token_path: Path
 
 
 def get_settings() -> Settings:
     return Settings(
-        model=os.getenv("OPENAI_MODEL", "gpt-5.6-sol"),
+        model=os.getenv("OPENAI_MODEL", "gpt-5-mini"),
         session_id=os.getenv("AGENT_SESSION_ID", "personal_assistant"),
         session_db=_resolve_path("./data/conversations.db"),
         read_roots=_paths_from_env("AGENT_READ_ROOTS", "./workspace"),
@@ -49,4 +51,6 @@ def get_settings() -> Settings:
         browser_profile=_resolve_path(os.getenv("AGENT_BROWSER_PROFILE", "./browser_profile")),
         browser_headless=_env_bool("AGENT_BROWSER_HEADLESS", False),
         activity_log=_resolve_path("./logs/activity.jsonl"),
+        google_credentials_path=_resolve_path(os.getenv("GOOGLE_CREDENTIALS_PATH", "./google_credentials.json")),
+        google_token_path=_resolve_path(os.getenv("GOOGLE_TOKEN_PATH", "./data/google_token.json")),
     )
