@@ -3,7 +3,7 @@
 __pycache__/
 *.pyc
 .DS_Store
-data/*.db
+data/*.db*
 logs/*.jsonl
 browser_profile/*
 !browser_profile/.gitkeep
