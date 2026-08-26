@@ -14,22 +14,36 @@ from agent_core import build_agent  # noqa: E402
 from config import get_settings  # noqa: E402
 from permissions import ensure_runtime_dirs  # noqa: E402
 
+from rich.console import Console  # noqa: E402
+from rich.markdown import Markdown  # noqa: E402
+from rich.panel import Panel  # noqa: E402
+from rich.syntax import Syntax  # noqa: E402
+
+console = Console()
+
 
 def _approval_prompt(name: str, arguments: str | None) -> bool:
-    print("\n⚠️  APROVAÇÃO NECESSÁRIA")
-    print(f"Ferramenta: {name}")
-    if arguments:
-        try:
-            parsed = json.loads(arguments)
-            print(json.dumps(parsed, ensure_ascii=False, indent=2))
-        except Exception:
-            print(arguments)
-    answer = input("Aprovar? [s/N]: ").strip().lower()
+    body = arguments or ""
+    try:
+        parsed = json.loads(arguments) if arguments else {}
+        body = json.dumps(parsed, ensure_ascii=False, indent=2)
+    except Exception:
+        pass
+
+    console.print(
+        Panel(
+            Syntax(body, "json", background_color="default") if body else "(sem argumentos)",
+            title=f"⚠️  Aprovação necessária — {name}",
+            border_style="yellow",
+        )
+    )
+    answer = console.input(r"[bold yellow]Aprovar?[/] \[s/N]: ").strip().lower()
     return answer in {"s", "sim", "y", "yes"}
 
 
 async def run_turn(agent, session, user_input: str):
-    result = await Runner.run(agent, user_input, session=session)
+    with console.status("[bold cyan]Pensando..."):
+        result = await Runner.run(agent, user_input, session=session)
 
     while result.interruptions:
         state = result.to_state()
@@ -42,7 +56,8 @@ async def run_turn(agent, session, user_input: str):
                     interruption,
                     rejection_message="A ação foi negada pelo usuário. Procure uma alternativa sem essa alteração.",
                 )
-        result = await Runner.run(agent, state, session=session)
+        with console.status("[bold cyan]Pensando..."):
+            result = await Runner.run(agent, state, session=session)
 
     return result
 
@@ -57,16 +72,21 @@ async def main() -> None:
     agent = build_agent()
     session = SQLiteSession(settings.session_id, str(settings.session_db))
 
-    print("\nPERSONAL AGENT v0.1")
-    print(f"Modelo: {settings.model}")
-    print(f"Memória: {settings.session_db}")
-    print("Digite /sair para encerrar.\n")
+    console.print(
+        Panel.fit(
+            f"[bold cyan]PERSONAL AGENT v0.1[/]\n"
+            f"Modelo: {settings.model}\n"
+            f"Memória: {settings.session_db}\n"
+            f"[dim]Digite /sair para encerrar.[/]",
+            border_style="cyan",
+        )
+    )
 
     while True:
         try:
-            user_input = input("Você > ").strip()
+            user_input = console.input("[bold green]Você[/] > ").strip()
         except (EOFError, KeyboardInterrupt):
-            print("\nEncerrando.")
+            console.print("\n[dim]Encerrando.[/]")
             break
 
         if not user_input:
@@ -76,9 +96,9 @@ async def main() -> None:
 
         try:
             result = await run_turn(agent, session, user_input)
-            print(f"\nAgente > {result.final_output}\n")
+            console.print(Panel(Markdown(result.final_output), title="Agente", border_style="cyan"))
         except Exception as exc:
-            print(f"\nErro > {type(exc).__name__}: {exc}\n")
+            console.print(Panel(f"{type(exc).__name__}: {exc}", title="Erro", border_style="red"))
 
 
 if __name__ == "__main__":
