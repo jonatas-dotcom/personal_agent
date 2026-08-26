@@ -11,7 +11,13 @@ from tools import (
     browser_open,
     browser_read,
     browser_type,
+    calendar_create_event,
+    calendar_delete_event,
+    calendar_list_events,
     create_workbook,
+    gmail_list_messages,
+    gmail_read_message,
+    gmail_send_message,
     list_files,
     list_sheets,
     move_file,
@@ -35,6 +41,7 @@ Operating rules:
 - Tools marked for approval may pause execution. Explain the exact intended change through the tool arguments and wait for approval.
 - Do not attempt to bypass path restrictions or approval requirements.
 - Do not ask for passwords, API keys, banking credentials, or other secrets in chat. Authentication to a website should be performed manually by the user in the dedicated browser when needed.
+- Gmail and Calendar tools act on the user's real account. Never send an email or create/delete a calendar event without the explicit content being clear in the approval request.
 - For research tasks, retain source URLs and dates when available.
 - Be concise in the final response: say what was done, what changed, and anything that still needs the user's decision.
 """.strip()
@@ -63,5 +70,11 @@ def build_agent() -> Agent:
             browser_click,
             browser_type,
             browser_close,
+            gmail_list_messages,
+            gmail_read_message,
+            gmail_send_message,
+            calendar_list_events,
+            calendar_create_event,
+            calendar_delete_event,
         ],
     )
